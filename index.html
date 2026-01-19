@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gimme!</title>
+    <style>
+        /* Typography & Colors */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+        :root {
+            --bg-color: #121212;
+            --text-color: #F5F5F5;
+            --accent-color: #BB86FC;
+            --secondary-bg: #1E1E1E;
+            --danger-color: #CF6679;
+            --gold-color: #FFD700;
+            --input-bg: #2C2C2C;
+            --border-color: #444;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden; /* Prevent scrolling during game */
+        }
+
+        #app {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        /* Utility Classes */
+        .hidden {
+            display: none !important;
+        }
+
+        .btn {
+            background-color: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: opacity 0.2s;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: #fff;
+        }
+
+        .btn-gold {
+            background-color: var(--gold-color);
+            color: #000;
+        }
+
+        /* Views */
+        .view {
+            width: 90%;
+            max-width: 800px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        /* Setup Screen */
+        #setup-view {
+            justify-content: flex-start;
+            padding-top: 40px;
+            overflow-y: auto; 
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            font-weight: 900;
+            letter-spacing: -2px;
+        }
+
+        .question-list {
+            width: 100%;
+            margin-bottom: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .question-row {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 12px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 4px;
+            font-family: inherit;
+        }
+
+        select {
+            padding: 12px;
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            border-radius: 4px;
+            font-family: inherit;
+            width: 120px;
+        }
+
+        /* Game Screens */
+        .game-text {
+            font-size: 5rem;
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 40px;
+        }
+
+        /* Timer Bar */
+        .timer-container {
+            width: 100%;
+            height: 20px;
+            background-color: var(--secondary-bg);
+            position: fixed;
+            bottom: 0;
+            left: 0;
+        }
+
+        .timer-bar {
+            height: 100%;
+            background-color: var(--danger-color);
+            width: 100%;
+            transition: width linear;
+        }
+
+        .time-up-text {
+            color: var(--danger-color);
+            border-color: var(--danger-color);
+        }
+        
+        body.time-up-bg {
+             border: 10px solid var(--danger-color);
+             box-sizing: border-box;
+        }
+
+        /* Intermission */
+        #intermission-view h2 {
+            font-size: 2.5rem;
+            color: var(--gold-color);
+        }
+
+        /* End Screen */
+        #end-view h1 {
+            color: var(--danger-color);
+        }
+        
+        .setup-controls {
+            margin-top: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        @media (max-width: 600px) {
+            .game-text {
+                font-size: 2.5rem;
+            }
+            .question-row {
+                flex-direction: column;
+            }
+            select {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <!-- Setup View -->
+    <div id="setup-view" class="view hidden">
+        <h1>GIMME!</h1>
+        <div id="questions-container" class="question-list">
+            <!-- Questions injected here -->
+        </div>
+        
+        <div class="setup-controls">
+            <button class="btn" onclick="addQuestionRow()">+ Add Question</button>
+            <button class="btn btn-gold" onclick="startGame()">Start Game</button>
+        </div>
+        <div class="setup-controls" style="margin-top: 40px; border-top: 1px solid #333; padding-top: 20px; width: 100%;">
+            <button class="btn btn-danger" onclick="hardReset()">Hard Reset / Clear All</button>
+        </div>
+    </div>
+
+    <!-- Top Right Controls -->
+    <div id="global-controls" class="hidden" style="position: fixed; top: 20px; right: 20px; z-index: 1000;">
+        <button class="btn" style="padding: 8px 16px; font-size: 0.8rem; background-color: #333; color: #aaa;" onclick="returnToSetup()">Exit to Lobby</button>
+    </div>
+
+    <!-- Main Game View -->
+    <div id="main-view" class="view hidden">
+        <div id="timer-display" style="font-size: 8rem; font-weight: 700; margin-bottom: 20px; color: var(--danger-color);">15</div>
+        <div id="main-text" class="game-text">Ready?</div>
+        <div id="time-up-msg" class="hidden" style="font-size: 3rem; font-weight: 900; color: var(--danger-color); margin-top: 20px;">TIME IS UP!</div>
+        <button class="btn" onclick="nextQuestion()" style="margin-top: 40px;">Next</button>
+    </div>
+
+    <!-- Intermission View -->
+    <div id="intermission-view" class="view hidden">
+        <h2>Bonus Round</h2>
+        <p style="font-size: 1.5rem; opacity: 0.8;">Tiebreaker. First to win.</p>
+        <button class="btn btn-gold" onclick="startBonusRound()">Start Bonus Round</button>
+    </div>
+
+    <!-- Bonus Round View -->
+    <div id="bonus-view" class="view hidden">
+        <div id="bonus-text" class="game-text" style="color: var(--gold-color);">Bonus!</div>
+        <button class="btn" onclick="nextQuestion()">Next</button>
+    </div>
+
+    <!-- End View -->
+    <div id="end-view" class="view hidden">
+        <h1>GAME OVER</h1>
+        <button class="btn" onclick="returnToSetup()">Return to Lobby</button>
+    </div>
+    
+    <!-- Timer -->
+    <div id="timer-container" class="timer-container hidden">
+        <div id="timer-bar" class="timer-bar"></div>
+    </div>
+</div>
+
+<script>
+    // --- State Management ---
+    const STORAGE_KEY = 'gimme_game_state';
+    
+    // Default initial state
+    const DEFAULT_STATE = {
+        phase: 'SETUP', // SETUP, MAIN, INTERMISSION, BONUS, END
+        questions: [
+            { id: 1, text: "Gimme something RED!", type: "MAIN" },
+            { id: 2, text: "Gimme a coin!", type: "MAIN" }
+        ],
+        currentIndex: 0,
+        mainQuestions: [],
+        bonusQuestions: []
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(DEFAULT_STATE));
+    let timerBarTimeout = null;
+    let timerCountdownInterval = null;
+
+    // --- Core Functions ---
+
+    function saveState() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function updateView() {
+        // Hide all views
+        document.querySelectorAll('.view').forEach(el => el.classList.add('hidden'));
+        document.getElementById('timer-container').classList.add('hidden');
+        document.getElementById('global-controls').classList.add('hidden');
+        document.body.classList.remove('time-up-bg'); // clear visual alarm using class
+        
+        // Reset specific main, hidden elements
+        document.getElementById('time-up-msg').classList.add('hidden');
+        
+        // Clear timers
+        if (timerBarTimeout) clearTimeout(timerBarTimeout);
+        if (timerCountdownInterval) clearInterval(timerCountdownInterval);
+
+        if (state.phase === 'SETUP') {
+            document.getElementById('setup-view').classList.remove('hidden');
+            renderSetupRows();
+        } else {
+            // Show global exit button for all non-setup phases
+            document.getElementById('global-controls').classList.remove('hidden');
+            
+            if (state.phase === 'MAIN') {
+                document.getElementById('main-view').classList.remove('hidden');
+                document.getElementById('timer-container').classList.remove('hidden');
+                
+                const currentQ = state.mainQuestions[state.currentIndex];
+                if (currentQ) {
+                    document.getElementById('main-text').innerText = currentQ.text;
+                    document.getElementById('main-text').classList.remove('time-up-text'); // Remove old class if present
+                    startTimer();
+                } else {
+                    // Something went wrong or list empty, go to intermission
+                    finishMainRound();
+                }
+            } else if (state.phase === 'INTERMISSION') {
+                document.getElementById('intermission-view').classList.remove('hidden');
+            } else if (state.phase === 'BONUS') {
+                document.getElementById('bonus-view').classList.remove('hidden');
+                const currentQ = state.bonusQuestions[state.currentIndex];
+                 if (currentQ) {
+                    document.getElementById('bonus-text').innerText = currentQ.text;
+                } else {
+                    finishBonusRound();
+                }
+            } else if (state.phase === 'END') {
+                document.getElementById('end-view').classList.remove('hidden');
+            }
+        }
+    }
+
+    // --- Setup Logic ---
+
+    function renderSetupRows() {
+        const container = document.getElementById('questions-container');
+        container.innerHTML = '';
+        
+        state.questions.forEach((q, index) => {
+            const row = document.createElement('div');
+            row.className = 'question-row';
+            
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = q.text;
+            input.placeholder = "Question / Instruction";
+            input.onchange = (e) => updateQuestion(index, 'text', e.target.value);
+            
+            const typeSelect = document.createElement('select');
+            const optMain = document.createElement('option');
+            optMain.value = 'MAIN';
+            optMain.text = 'Main Game';
+            const optBonus = document.createElement('option');
+            optBonus.value = 'BONUS';
+            optBonus.text = 'Bonus Round';
+            
+            typeSelect.add(optMain);
+            typeSelect.add(optBonus);
+            typeSelect.value = q.type;
+            typeSelect.onchange = (e) => updateQuestion(index, 'type', e.target.value);
+            
+            const delBtn = document.createElement('button');
+            delBtn.innerText = 'X';
+            delBtn.className = 'btn btn-danger';
+            delBtn.style.margin = '0';
+            delBtn.style.padding = '12px';
+            delBtn.onclick = () => removeQuestion(index);
+
+            row.appendChild(input);
+            row.appendChild(typeSelect);
+            row.appendChild(delBtn);
+            container.appendChild(row);
+        });
+    }
+
+    function addQuestionRow() {
+        state.questions.push({ id: Date.now(), text: "", type: "MAIN" });
+        saveState();
+        renderSetupRows();
+    }
+
+    function updateQuestion(index, field, value) {
+        state.questions[index][field] = value;
+        saveState();
+    }
+
+    function removeQuestion(index) {
+        state.questions.splice(index, 1);
+        saveState();
+        renderSetupRows();
+    }
+    
+    function hardReset() {
+        if(confirm("Are you sure? This will delete all questions.")) {
+            localStorage.removeItem(STORAGE_KEY);
+            state = JSON.parse(JSON.stringify(DEFAULT_STATE)); // Reset to code default
+            state.questions = []; // Clear questions
+            saveState();
+            updateView();
+        }
+    }
+
+    function startGame() {
+        // Filter empty questions
+        const validQuestions = state.questions.filter(q => q.text.trim() !== "");
+        if (validQuestions.length === 0) {
+            alert("Please add at least one question.");
+            return;
+        }
+
+        // Segregate
+        state.mainQuestions = validQuestions.filter(q => q.type === 'MAIN');
+        state.bonusQuestions = validQuestions.filter(q => q.type === 'BONUS');
+        
+        if (state.mainQuestions.length === 0 && state.bonusQuestions.length > 0) {
+             // Edge case: only bonus questions
+             state.phase = 'INTERMISSION';
+        } else {
+             state.phase = 'MAIN';
+        }
+        
+        state.currentIndex = 0;
+        saveState();
+        updateView();
+    }
+    
+    function returnToSetup() {
+        state.phase = 'SETUP';
+        state.currentIndex = 0;
+        saveState();
+        updateView();
+    }
+
+    // --- Game Logic ---
+
+    function nextQuestion() {
+        if (state.phase === 'MAIN') {
+             state.currentIndex++;
+             if (state.currentIndex >= state.mainQuestions.length) {
+                 finishMainRound();
+             } else {
+                 saveState();
+                 updateView(); // Re-trigger view update to reset timer
+             }
+        } else if (state.phase === 'BONUS') {
+            state.currentIndex++;
+            if (state.currentIndex >= state.bonusQuestions.length) {
+                finishBonusRound();
+            } else {
+                saveState();
+                updateView();
+            }
+        }
+    }
+    
+    function finishMainRound() {
+        state.phase = 'INTERMISSION';
+        if (state.bonusQuestions.length === 0) {
+            state.phase = 'END';
+        }
+        state.currentIndex = 0; 
+        saveState();
+        updateView();
+    }
+    
+    function startBonusRound() {
+        state.phase = 'BONUS';
+        state.currentIndex = 0;
+        saveState();
+        updateView();
+    }
+    
+    function finishBonusRound() {
+        state.phase = 'END';
+        saveState();
+        updateView();
+    }
+
+    // --- Timer Logic ---
+    function startTimer() {
+        // Reset styles and elements
+        const timerBar = document.getElementById('timer-bar');
+        const timerDisplay = document.getElementById('timer-display');
+        const timeUpMsg = document.getElementById('time-up-msg');
+        
+        timeUpMsg.classList.add('hidden');
+        
+        let timeLeft = 15;
+        timerDisplay.innerText = timeLeft;
+        
+        // --- 1. Progress Bar Logic (CSS Transition) ---
+        // Kill existing timeout
+        if (timerBarTimeout) clearTimeout(timerBarTimeout);
+        
+        // Reset width to 100% without transition
+        timerBar.style.transition = 'none';
+        timerBar.style.width = '100%';
+        
+        // Force reflow
+        void timerBar.offsetWidth;
+        
+        // Start transition
+        timerBar.style.transition = 'width 15s linear';
+        timerBar.style.width = '0%';
+        
+        // JS Timeout for the final Time Up state (sync matches duration)
+        timerBarTimeout = setTimeout(() => {
+            // Time up actions
+            document.body.classList.add('time-up-bg');
+            timeUpMsg.classList.remove('hidden');
+             // Do NOT change mainText text as per request
+        }, 15000);
+
+        // --- 2. Numeric Countdown Logic (Interval) ---
+        if (timerCountdownInterval) clearInterval(timerCountdownInterval);
+        
+        timerCountdownInterval = setInterval(() => {
+            timeLeft--;
+            if (timeLeft >= 0) {
+                timerDisplay.innerText = timeLeft;
+            } else {
+                clearInterval(timerCountdownInterval);
+            }
+        }, 1000);
+    }
+
+    // Initialize
+    window.onload = updateView;
+
+</script>
+</body>
+</html>
