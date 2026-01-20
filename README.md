@@ -8,17 +8,22 @@ It is a self-contained Single Page Application (SPA) that runs entirely in the b
 
 The game is divided into three distinct phases:
 
-1. **The Main Game:**
+1. **Standby Screen:**
+* A holding screen displayed before the game starts.
+* Features a "Standby" pulsing animation to build anticipation.
+* Used to wait for all players to be ready before the host starts the timer.
+
+2. **The Main Game:**
 * Questions appear one by one.
 * **The Timer:** A 15-second countdown begins immediately. A progress bar shrinks at the bottom of the screen.
 * **Time's Up:** When the timer hits zero, the screen flashes red and displays "TIME IS UP!"
 
 
-2. **Intermission:**
+3. **Intermission:**
 * A break screen used to tally scores or prepare for the next phase.
 
 
-3. **Bonus Round:**
+4. **Bonus Round:**
 * Tiebreaker questions (Gold theme). These rounds are untimed (sudden death).
 
 
@@ -48,6 +53,8 @@ The game is divided into three distinct phases:
 * Enter your commands (e.g., *"Gimme a left shoe!", "Find something distinctively blue!", "Do a jumping jack!"*).
 * Select whether the question is for the **MAIN** game or the **BONUS** round.
 * Click **Start Game**.
+* The screen will transition to the **Standby** mode. Wait for everyone to be ready.
+* Click **BEGIN** to trigger the first question and timer.
 
 
 2. **Main Game:**

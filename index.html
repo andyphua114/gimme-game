@@ -200,6 +200,51 @@
                 width: 100%;
             }
         }
+        
+        /* Setup Layout Fix */
+        #setup-view {
+            width: 100%;
+            max-width: none;
+            padding: 0;
+            overflow-y: auto;
+            align-items: stretch; /* Allow children to take full width if needed */
+        }
+
+        .setup-content {
+            width: 90%;
+            max-width: 800px;
+            margin: 0 auto;
+            padding-top: 40px;
+            padding-bottom: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Standby Screen */
+        .standby-text {
+            font-size: 6rem;
+            font-weight: 900;
+            color: var(--text-color);
+            margin-bottom: 40px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            animation: heartbeat 1.5s ease-in-out infinite;
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        .loading-vibe {
+            font-size: 1.2rem;
+            color: var(--gold-color);
+            margin-top: 20px;
+            letter-spacing: 2px;
+            opacity: 0.7;
+        }
     </style>
 </head>
 <body>
@@ -207,18 +252,27 @@
 <div id="app">
     <!-- Setup View -->
     <div id="setup-view" class="view hidden">
-        <h1>GIMME!</h1>
-        <div id="questions-container" class="question-list">
-            <!-- Questions injected here -->
+        <div class="setup-content">
+            <h1>GIMME!</h1>
+            <div id="questions-container" class="question-list">
+                <!-- Questions injected here -->
+            </div>
+            
+            <div class="setup-controls">
+                <button class="btn" onclick="addQuestionRow()">+ Add Question</button>
+                <button class="btn btn-gold" onclick="startGame()">Start Game</button>
+            </div>
+            <div class="setup-controls" style="margin-top: 40px; border-top: 1px solid #333; padding-top: 20px; width: 100%;">
+                <button class="btn btn-danger" onclick="hardReset()">Hard Reset / Clear All</button>
+            </div>
         </div>
-        
-        <div class="setup-controls">
-            <button class="btn" onclick="addQuestionRow()">+ Add Question</button>
-            <button class="btn btn-gold" onclick="startGame()">Start Game</button>
-        </div>
-        <div class="setup-controls" style="margin-top: 40px; border-top: 1px solid #333; padding-top: 20px; width: 100%;">
-            <button class="btn btn-danger" onclick="hardReset()">Hard Reset / Clear All</button>
-        </div>
+    </div>
+
+    <!-- Standby View -->
+    <div id="standby-view" class="view hidden">
+        <div class="standby-text">Standby</div>
+        <div class="loading-vibe">WAITING FOR PLAYERS...</div>
+        <button class="btn btn-gold" onclick="startActualGame()" style="margin-top: 60px; transform: scale(1.2);">BEGIN</button>
     </div>
 
     <!-- Top Right Controls -->
@@ -319,6 +373,8 @@
                     // Something went wrong or list empty, go to intermission
                     finishMainRound();
                 }
+            } else if (state.phase === 'STANDBY') {
+                document.getElementById('standby-view').classList.remove('hidden');
             } else if (state.phase === 'INTERMISSION') {
                 document.getElementById('intermission-view').classList.remove('hidden');
             } else if (state.phase === 'BONUS') {
@@ -419,9 +475,24 @@
         
         if (state.mainQuestions.length === 0 && state.bonusQuestions.length > 0) {
              // Edge case: only bonus questions
-             state.phase = 'INTERMISSION';
+             // If only bonus, we still might want a standby, but let's stick to simple logic
+             // For now, let's treat Standby as the portal to whatever is next
+        }
+        
+        state.phase = 'STANDBY';
+        state.currentIndex = 0;
+        saveState();
+        updateView();
+    }
+
+    function startActualGame() {
+        // Decide where to go from Standby
+        if (state.mainQuestions.length > 0) {
+            state.phase = 'MAIN';
+        } else if (state.bonusQuestions.length > 0) {
+            state.phase = 'INTERMISSION'; // Or BONUS directly? Logic says Intermission for "Bonus Round" title
         } else {
-             state.phase = 'MAIN';
+            state.phase = 'END';
         }
         
         state.currentIndex = 0;
